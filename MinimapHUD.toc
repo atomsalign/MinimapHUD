@@ -6,4 +6,3 @@
 ## OptionalDeps: pfUI, pfQuest, pfQuest-Router
 ## SavedVariables: MinimapHUD_DB
 MinimapHUD.lua
-Bindings.xml
