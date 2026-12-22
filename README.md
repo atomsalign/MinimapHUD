@@ -2,6 +2,8 @@
 
 A World of Warcraft 1.12.1 addon that turns your minimap into a large, see-through overlay in the middle of the screen. Press a key and you see herb and ore tracking dots, pfQuest pins and pfQuest-Router routes around your character, without looking at the corner of the screen.
 
+![MinimapHUD in game](images/hud.png)
+
 ## How it works
 
 The addon moves your real minimap to the screen centre, makes it bigger and lowers its opacity. The game keeps drawing its own tracking dots on it, so you see live nodes. Clicks pass through the overlay, so it never blocks targeting or camera turning. Toggle it off and the minimap returns to its normal place.
