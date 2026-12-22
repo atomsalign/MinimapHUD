@@ -6,12 +6,6 @@ A World of Warcraft 1.12.1 addon that turns your minimap into a large, see-throu
 
 The addon moves your real minimap to the screen centre, makes it bigger and lowers its opacity. The game keeps drawing its own tracking dots on it, so you see live nodes. Clicks pass through the overlay, so it never blocks targeting or camera turning. Toggle it off and the minimap returns to its normal place.
 
-## Installation
-
-1. Download the repository and name the folder `MinimapHUD`.
-2. Copy it to `Interface\AddOns\MinimapHUD`.
-3. Restart the game.
-
 ## Commands
 
 | Command | What it does |
