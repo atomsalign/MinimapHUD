@@ -11,9 +11,9 @@ local DEFAULTS = {
   alpha = 0.55,    -- 0..1, whole minimap (terrain and blips together)
   zoom = 2,        -- 0 (far) .. 5 (close)
   x = 0, y = 0,    -- offset from screen centre
-  round = false,   -- square by default
+  round = true,    -- round by default, /hud shape for square
   tint = 0,        -- 0..0.8, dark layer to tone down the terrain (test it)
-  version = 3,
+  version = 4,
 }
 
 local HUD = CreateFrame("Frame", "MinimapHUDFrame", UIParent)
@@ -170,9 +170,9 @@ HUD:RegisterEvent("MINIMAP_UPDATE_ZOOM")
 HUD:SetScript("OnEvent", function()
   if event == "VARIABLES_LOADED" then
     if type(MinimapHUD_DB) ~= "table" then MinimapHUD_DB = {} end
-    -- version 3: 720 px and square by default
-    if (MinimapHUD_DB.version or 1) < 3 then
-      MinimapHUD_DB.size, MinimapHUD_DB.round, MinimapHUD_DB.version = 720, false, 3
+    -- version 4: 720 px and round by default (square stays one /hud shape away)
+    if (MinimapHUD_DB.version or 1) < 4 then
+      MinimapHUD_DB.size, MinimapHUD_DB.round, MinimapHUD_DB.version = 720, true, 4
     end
     for k, v in pairs(DEFAULTS) do
       if MinimapHUD_DB[k] == nil then MinimapHUD_DB[k] = v end
