@@ -7,13 +7,13 @@ BINDING_HEADER_MINIMAPHUD = "MinimapHUD"
 BINDING_NAME_MINIMAPHUD_TOGGLE = "Toggle minimap HUD"
 
 local DEFAULTS = {
-  size = 600,      -- pixels across
+  size = 720,      -- pixels across
   alpha = 0.55,    -- 0..1, whole minimap (terrain and blips together)
   zoom = 2,        -- 0 (far) .. 5 (close)
   x = 0, y = 0,    -- offset from screen centre
   round = false,   -- square by default
   tint = 0,        -- 0..0.8, dark layer to tone down the terrain (test it)
-  version = 2,
+  version = 3,
 }
 
 local HUD = CreateFrame("Frame", "MinimapHUDFrame", UIParent)
@@ -58,11 +58,14 @@ local function RestoreClutter()
   hidden = {}
 end
 
+-- the square mask ships with the addon: a plain white texture with full
+-- alpha, so nothing of the map gets cut away
+local SQUARE_MASK = "Interface\\AddOns\\MinimapHUD\\SquareMask"
 local function SetShape(round)
   if round then
     Minimap:SetMaskTexture("Textures\\MinimapMask")
   else
-    Minimap:SetMaskTexture("Interface\\BUTTONS\\WHITE8X8")
+    Minimap:SetMaskTexture(SQUARE_MASK)
   end
 end
 
@@ -115,6 +118,7 @@ local function Enable()
   HideClutter()
   ApplyLayout()
   active = true
+  HUD.reapply = 2   -- frames: apply again after other addons react
 end
 
 local function Disable()
@@ -149,6 +153,16 @@ function MinimapHUD_IsActive()
   return active
 end
 
+HUD:SetScript("OnUpdate", function()
+  if this.reapply then
+    this.reapply = this.reapply - 1
+    if this.reapply <= 0 then
+      this.reapply = nil
+      if active then ApplyLayout() end
+    end
+  end
+end)
+
 -- zoning can reset the zoom; keep the HUD as configured
 HUD:RegisterEvent("VARIABLES_LOADED")
 HUD:RegisterEvent("PLAYER_ENTERING_WORLD")
@@ -156,9 +170,9 @@ HUD:RegisterEvent("MINIMAP_UPDATE_ZOOM")
 HUD:SetScript("OnEvent", function()
   if event == "VARIABLES_LOADED" then
     if type(MinimapHUD_DB) ~= "table" then MinimapHUD_DB = {} end
-    -- version 2: bigger and square by default
-    if (MinimapHUD_DB.version or 1) < 2 then
-      MinimapHUD_DB.size, MinimapHUD_DB.round, MinimapHUD_DB.version = 600, false, 2
+    -- version 3: 720 px and square by default
+    if (MinimapHUD_DB.version or 1) < 3 then
+      MinimapHUD_DB.size, MinimapHUD_DB.round, MinimapHUD_DB.version = 720, false, 3
     end
     for k, v in pairs(DEFAULTS) do
       if MinimapHUD_DB[k] == nil then MinimapHUD_DB[k] = v end
