@@ -11,7 +11,7 @@ The addon moves your real minimap to the screen centre, makes it bigger and lowe
 | Command | What it does |
 |---|---|
 | `/hud` | Toggle the overlay |
-| `/hud size <px>` | Size across, default 600 |
+| `/hud size <px>` | Size across, default 720 |
 | `/hud alpha <0-1>` | See-through amount, default 0.55 |
 | `/hud zoom <0-5>` | 0 is far, 5 is close, default 2 |
 | `/hud move <x> <y>` | Offset from the screen centre |
