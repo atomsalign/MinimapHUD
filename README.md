@@ -17,7 +17,7 @@ The addon moves your real minimap to the screen centre, makes it bigger and lowe
 | `/hud alpha <0-1>` | See-through amount, default 0.55 |
 | `/hud zoom <0-5>` | 0 is far, 5 is close, default 2 |
 | `/hud move <x> <y>` | Offset from the screen centre |
-| `/hud shape` | Square or round, default square |
+| `/hud shape` | Round or square, default round |
 | `/hud tint <0-0.8>` | Darken the terrain, 0 is off |
 | `/hud reset` | Back to default settings |
 | `/hud help` | List all commands |
