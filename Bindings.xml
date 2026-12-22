@@ -1,0 +1,5 @@
+<Bindings>
+  <Binding name="MINIMAPHUD_TOGGLE" header="MINIMAPHUD">
+    MinimapHUD_Toggle()
+  </Binding>
+</Bindings>
