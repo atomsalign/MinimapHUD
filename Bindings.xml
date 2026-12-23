@@ -2,4 +2,7 @@
   <Binding name="MINIMAPHUD_TOGGLE" header="MINIMAPHUD">
     MinimapHUD_Toggle()
   </Binding>
+  <Binding name="MINIMAPHUD_MOUSE">
+    MinimapHUD_ToggleMouse()
+  </Binding>
 </Bindings>

@@ -1,28 +1,40 @@
 -- MinimapHUD: move the real minimap to the middle of the screen, large and
--- see-through, so the game's own tracking blips (herbs, ore) and anything
--- drawn on the minimap (pfQuest, pfQuest-Router) show up around your character.
--- WoW 1.12 / Lua 5.0. Toggle with /hud or a key binding.
+-- see-through, with a ring and compass directions around your character.
+-- The game's own tracking blips (herbs, ore) and anything drawn on the
+-- minimap (pfQuest, pfQuest-Router) show up on it.
+-- WoW 1.12.1 / Lua 5.0. Toggle with /hud or a key binding.
 
 BINDING_HEADER_MINIMAPHUD = "MinimapHUD"
 BINDING_NAME_MINIMAPHUD_TOGGLE = "Toggle minimap HUD"
+BINDING_NAME_MINIMAPHUD_MOUSE = "Toggle HUD mouse (node tooltips)"
 
 local DEFAULTS = {
-  size = 720,      -- pixels across
-  alpha = 0.55,    -- 0..1, whole minimap (terrain and blips together)
-  zoom = 2,        -- 0 (far) .. 5 (close)
-  x = 0, y = 0,    -- offset from screen centre
-  round = true,    -- round by default, /hud shape for square
-  tint = 0,        -- 0..0.8, dark layer to tone down the terrain (test it)
-  version = 4,
+  size = 720,         -- pixels across
+  alpha = 0.55,       -- 0..1, minimap opacity with terrain shown
+  nodeAlpha = 0.9,    -- 0..1, minimap opacity with terrain hidden
+  zoom = 2,           -- 0 (far) .. 5 (close)
+  x = 0, y = 0,       -- offset from screen centre
+  terrain = true,     -- false hides the map and keeps the dots
+  ring = true,        -- ring and compass directions
+  tint = 0,           -- 0..0.8, dark layer over the terrain
+  round = true,       -- always round; kept for pfQuest-Router
+  version = 5,
 }
+
+local ADDON = "Interface\\AddOns\\MinimapHUD\\"
+local FONT = STANDARD_TEXT_FONT or "Fonts\\FRIZQT__.TTF"
+local ROUND_MASK = "Textures\\MinimapMask"
+local NO_TERRAIN_MASK = ADDON .. "NoTerrain"
+local SQUARE_MASK = "Interface\\Buttons\\WHITE8X8"   -- pfUI's square minimap
 
 local HUD = CreateFrame("Frame", "MinimapHUDFrame", UIParent)
 local active = false
+local mouseOn = false
 local saved = {}          -- original minimap state
 local hidden = {}         -- minimap children we hid
 
 local function Print(msg)
-  DEFAULT_CHAT_FRAME:AddMessage("|cff33ffccMinimapHUD|r: " .. msg)
+  DEFAULT_CHAT_FRAME:AddMessage("|cffff7d0aMinimap|r|cffbbbbbbHUD|r: " .. msg)
 end
 
 local function DB()
@@ -58,19 +70,7 @@ local function RestoreClutter()
   hidden = {}
 end
 
--- the square mask ships with the addon: a plain white texture with full
--- alpha, so nothing of the map gets cut away
-local SQUARE_MASK = "Interface\\AddOns\\MinimapHUD\\SquareMask"
-local function SetShape(round)
-  if round then
-    Minimap:SetMaskTexture("Textures\\MinimapMask")
-  else
-    Minimap:SetMaskTexture(SQUARE_MASK)
-  end
-end
-
--- optional dark layer over the map. Whether the game draws tracking blips
--- above or below it is up to the client, so it is off by default: try it.
+-- optional dark layer over the map
 local tint = CreateFrame("Frame", nil, Minimap)
 tint:SetAllPoints(Minimap)
 tint.tex = tint:CreateTexture(nil, "BACKGROUND")
@@ -78,17 +78,77 @@ tint.tex:SetAllPoints(tint)
 tint.tex:SetTexture(0, 0, 0)
 tint:Hide()
 
+-- ring, compass directions and mouse warning ------------------------------------
+
+local overlay = CreateFrame("Frame", "MinimapHUDOverlay", UIParent)
+overlay:SetFrameStrata("BACKGROUND")
+overlay:Hide()
+
+local ring = overlay:CreateTexture(nil, "OVERLAY")
+ring:SetTexture(ADDON .. "Ring")
+ring:SetBlendMode("ADD")
+ring:SetVertexColor(0, 1, 0, 0.75)
+ring:SetPoint("CENTER", overlay, "CENTER", 0, 0)
+
+-- north is always up: the 1.12.1 minimap does not rotate
+local DIRECTIONS = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
+local letters = {}
+for i = 1, table.getn(DIRECTIONS) do
+  local fs = overlay:CreateFontString(nil, "OVERLAY")
+  fs:SetFont(FONT, 15, "OUTLINE")
+  fs:SetTextColor(1, 0.82, 0, 0.85)
+  fs:SetText(DIRECTIONS[i])
+  fs.angle = (i - 1) * math.pi / 4
+  letters[i] = fs
+end
+
+local mouseText = overlay:CreateFontString(nil, "OVERLAY")
+mouseText:SetFont(FONT, 14, "OUTLINE")
+mouseText:SetTextColor(1, 0.82, 0)
+mouseText:SetText("MOUSE ON")
+mouseText:Hide()
+
+local function LayoutOverlay()
+  local db = DB()
+  local size = db.size
+  overlay:ClearAllPoints()
+  overlay:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y)
+  overlay:SetWidth(size)
+  overlay:SetHeight(size)
+  overlay:SetFrameLevel(Minimap:GetFrameLevel() + 10)
+  ring:SetWidth(size * 0.98)
+  ring:SetHeight(size * 0.98)
+  local r = size * 0.445
+  for i = 1, table.getn(letters) do
+    local fs = letters[i]
+    fs:ClearAllPoints()
+    fs:SetPoint("CENTER", overlay, "CENTER", math.sin(fs.angle) * r, math.cos(fs.angle) * r)
+  end
+  mouseText:ClearAllPoints()
+  mouseText:SetPoint("CENTER", overlay, "CENTER", 0, size * 0.06)
+  if db.ring then overlay:Show() else overlay:Hide() end
+end
+
+-- layout ---------------------------------------------------------------------------
+
 local function ApplyLayout()
   local db = DB()
   tint.tex:SetAlpha(db.tint or 0)
-  if (db.tint or 0) > 0 then tint:Show() else tint:Hide() end
+  if db.terrain and (db.tint or 0) > 0 then tint:Show() else tint:Hide() end
   Minimap:ClearAllPoints()
   Minimap:SetPoint("CENTER", UIParent, "CENTER", db.x, db.y)
   Minimap:SetWidth(db.size)
   Minimap:SetHeight(db.size)
-  Minimap:SetAlpha(db.alpha)
+  Minimap:SetAlpha(db.terrain and db.alpha or db.nodeAlpha)
   Minimap:SetZoom(db.zoom)
-  SetShape(db.round)
+  Minimap:SetMaskTexture(db.terrain and ROUND_MASK or NO_TERRAIN_MASK)
+  LayoutOverlay()
+end
+
+local function SetMouse(on)
+  mouseOn = on and active
+  Minimap:EnableMouse(mouseOn)
+  if mouseOn then mouseText:Show() else mouseText:Hide() end
 end
 
 local function Enable()
@@ -116,13 +176,16 @@ local function Enable()
   Minimap:EnableMouse(false)
   Minimap:EnableMouseWheel(false)
   HideClutter()
-  ApplyLayout()
   active = true
+  ApplyLayout()
+  SetMouse(false)
   HUD.reapply = 2   -- frames: apply again after other addons react
 end
 
 local function Disable()
   if not active then return end
+  SetMouse(false)
+  overlay:Hide()
   tint:Hide()
   RestoreClutter()
   Minimap:SetParent(saved.parent or MinimapCluster)
@@ -141,12 +204,17 @@ local function Disable()
   Minimap:EnableMouse(saved.mouse)
   Minimap:EnableMouseWheel(saved.wheel)
   -- pfUI uses a square minimap, the default UI a round one
-  SetShape(not (pfUI and pfUI.minimap))
+  Minimap:SetMaskTexture((pfUI and pfUI.minimap) and SQUARE_MASK or ROUND_MASK)
   active = false
 end
 
 function MinimapHUD_Toggle()
   if active then Disable() else Enable() end
+end
+
+function MinimapHUD_ToggleMouse()
+  if not active then return end
+  SetMouse(not mouseOn)
 end
 
 function MinimapHUD_IsActive()
@@ -170,12 +238,12 @@ HUD:RegisterEvent("MINIMAP_UPDATE_ZOOM")
 HUD:SetScript("OnEvent", function()
   if event == "VARIABLES_LOADED" then
     if type(MinimapHUD_DB) ~= "table" then MinimapHUD_DB = {} end
-    -- version 4: 720 px and round by default (square stays one /hud shape away)
-    if (MinimapHUD_DB.version or 1) < 4 then
-      MinimapHUD_DB.size, MinimapHUD_DB.round, MinimapHUD_DB.version = 720, true, 4
-    end
+    local db = MinimapHUD_DB
+    if (db.version or 1) < 4 then db.size = 720 end
+    -- version 5: the square shape is gone, ring and directions added
+    if (db.version or 1) < 5 then db.round, db.version = true, 5 end
     for k, v in pairs(DEFAULTS) do
-      if MinimapHUD_DB[k] == nil then MinimapHUD_DB[k] = v end
+      if db[k] == nil then db[k] = v end
     end
   elseif active then
     ApplyLayout()
@@ -183,17 +251,21 @@ HUD:SetScript("OnEvent", function()
 end)
 
 local function Help()
-  local C, G = "|cff33ffcc", "|cff999999"
+  local C, G = "|cffff7d0a", "|cff999999"
   local db = DB()
   Print("big see-through minimap in the middle of the screen")
-  DEFAULT_CHAT_FRAME:AddMessage(C .. "/hud|r " .. G .. "- toggle the HUD (or set a key: Key Bindings > MinimapHUD)|r")
-  DEFAULT_CHAT_FRAME:AddMessage(C .. "/hud size <px>|r " .. G .. "- size across (now " .. db.size .. ")|r")
-  DEFAULT_CHAT_FRAME:AddMessage(C .. "/hud alpha <0-1>|r " .. G .. "- see-through amount (now " .. db.alpha .. ")|r")
-  DEFAULT_CHAT_FRAME:AddMessage(C .. "/hud zoom <0-5>|r " .. G .. "- 0 = far, 5 = close (now " .. db.zoom .. ")|r")
-  DEFAULT_CHAT_FRAME:AddMessage(C .. "/hud move <x> <y>|r " .. G .. "- offset from screen centre (now " .. db.x .. " " .. db.y .. ")|r")
-  DEFAULT_CHAT_FRAME:AddMessage(C .. "/hud tint <0-0.8>|r " .. G .. "- darken the terrain, 0 = off (now " .. (db.tint or 0) .. ")|r")
-  DEFAULT_CHAT_FRAME:AddMessage(C .. "/hud shape|r " .. G .. "- round or square (now " .. (db.round and "round" or "square") .. ")|r")
-  DEFAULT_CHAT_FRAME:AddMessage(C .. "/hud reset|r " .. G .. "- back to default settings|r")
+  local function H(cmd, text) DEFAULT_CHAT_FRAME:AddMessage(C .. cmd .. "|r " .. G .. "- " .. text .. "|r") end
+  H("/hud", "toggle the HUD (or set a key: Key Bindings > MinimapHUD)")
+  H("/hud mouse", "hover nodes for their names, again to make the HUD click-through")
+  H("/hud terrain", "show or hide the map, the dots stay (now " .. (db.terrain and "shown" or "hidden") .. ")")
+  H("/hud ring", "ring and directions on or off (now " .. (db.ring and "on" or "off") .. ")")
+  H("/hud size <px>", "size across (now " .. db.size .. ")")
+  H("/hud alpha <0-1>", "opacity with the map shown (now " .. db.alpha .. ")")
+  H("/hud nodealpha <0-1>", "opacity with the map hidden (now " .. db.nodeAlpha .. ")")
+  H("/hud zoom <0-5>", "0 = far, 5 = close (now " .. db.zoom .. ")")
+  H("/hud move <x> <y>", "offset from screen centre (now " .. db.x .. " " .. db.y .. ")")
+  H("/hud tint <0-0.8>", "darken the map, 0 = off (now " .. (db.tint or 0) .. ")")
+  H("/hud reset", "back to default settings")
 end
 
 SLASH_MINIMAPHUD1 = "/hud"
@@ -209,12 +281,25 @@ SlashCmdList["MINIMAPHUD"] = function(msg)
   elseif cmd == "help" then
     Help()
     return
+  elseif cmd == "mouse" then
+    if not active then Print("turn the HUD on first") return end
+    MinimapHUD_ToggleMouse()
+    return
+  elseif cmd == "terrain" then
+    db.terrain = not db.terrain
+    Print("map " .. (db.terrain and "shown" or "hidden"))
+  elseif cmd == "ring" then
+    db.ring = not db.ring
+    Print("ring and directions " .. (db.ring and "on" or "off"))
   elseif cmd == "size" and tonumber(a) then
     db.size = math.max(140, math.min(1200, tonumber(a)))
     Print("size " .. db.size)
   elseif cmd == "alpha" and tonumber(a) then
     db.alpha = math.max(0.05, math.min(1, tonumber(a)))
     Print("alpha " .. db.alpha)
+  elseif cmd == "nodealpha" and tonumber(a) then
+    db.nodeAlpha = math.max(0.05, math.min(1, tonumber(a)))
+    Print("node alpha " .. db.nodeAlpha)
   elseif cmd == "zoom" and tonumber(a) then
     db.zoom = math.max(0, math.min(5, math.floor(tonumber(a))))
     Print("zoom " .. db.zoom)
@@ -224,9 +309,6 @@ SlashCmdList["MINIMAPHUD"] = function(msg)
   elseif cmd == "tint" and tonumber(a) then
     db.tint = math.max(0, math.min(0.8, tonumber(a)))
     Print("tint " .. db.tint)
-  elseif cmd == "shape" then
-    db.round = not db.round
-    Print("shape " .. (db.round and "round" or "square"))
   elseif cmd == "reset" then
     for k, v in pairs(DEFAULTS) do db[k] = v end
     Print("settings reset")
