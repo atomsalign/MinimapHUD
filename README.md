@@ -1,6 +1,6 @@
 # MinimapHUD
 
-A World of Warcraft 1.12.1 addon that turns your minimap into a large, see-through overlay in the middle of the screen, with a ring and compass directions around your character. Press a key and you see herb and ore tracking dots, pfQuest pins and pfQuest-Router routes around you, without looking at the corner of the screen.
+A World of Warcraft 1.12.1 addon that puts the dots from your minimap in the middle of your screen, inside a ring with compass directions. You see herb and ore nodes, pfQuest quests and your pfQuest-Router route around your character, without looking at the corner of the screen. The look follows FarmHud from WotLK.
 
 ![MinimapHUD in game](images/minimaphud-circle.png)
 
@@ -29,6 +29,6 @@ Set a key under Key Bindings, MinimapHUD, Toggle minimap HUD. All settings are s
 ## Good to know
 
 - With the map hidden, `nodealpha` sets how strong the dots show. With the map shown, `alpha` fades map and dots together.
-- `/hud tint` adds a dark layer over the map. If the tracking dots stay bright while the ground darkens, keep it. If the dots dim too, set it back to 0.
+- `/hud tint` adds a dark layer over the map, when you show it with `/hud terrain`. If the tracking dots stay bright while the ground darkens, keep it. If the dots dim too, set it back to 0.
 - While the overlay is on, your normal minimap corner is empty and minimap buttons are hidden. They return when you toggle it off.
 - Works with pfQuest and pfQuest-Router. Both draw on the minimap, so they follow it onto the overlay.
