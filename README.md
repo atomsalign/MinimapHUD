@@ -2,7 +2,7 @@
 
 A World of Warcraft 1.12.1 addon that turns your minimap into a large, see-through overlay in the middle of the screen, with a ring and compass directions around your character. Press a key and you see herb and ore tracking dots, pfQuest pins and pfQuest-Router routes around you, without looking at the corner of the screen.
 
-![MinimapHUD in game](images/minimaphud-hud.png)
+![MinimapHUD in game](images/minimaphud-ring.png)
 
 ## How it works
 
