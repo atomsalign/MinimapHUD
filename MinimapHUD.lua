@@ -6,7 +6,6 @@
 
 BINDING_HEADER_MINIMAPHUD = "MinimapHUD"
 BINDING_NAME_MINIMAPHUD_TOGGLE = "Toggle minimap HUD"
-BINDING_NAME_MINIMAPHUD_MOUSE = "Toggle HUD mouse (node tooltips)"
 
 local DEFAULTS = {
   size = 720,         -- pixels across
@@ -29,7 +28,6 @@ local SQUARE_MASK = "Interface\\Buttons\\WHITE8X8"   -- pfUI's square minimap
 
 local HUD = CreateFrame("Frame", "MinimapHUDFrame", UIParent)
 local active = false
-local mouseOn = false
 local saved = {}          -- original minimap state
 local hidden = {}         -- minimap children we hid
 
@@ -78,7 +76,7 @@ tint.tex:SetAllPoints(tint)
 tint.tex:SetTexture(0, 0, 0)
 tint:Hide()
 
--- ring, compass directions and mouse warning ------------------------------------
+-- ring and compass directions ------------------------------------
 
 local overlay = CreateFrame("Frame", "MinimapHUDOverlay", UIParent)
 overlay:SetFrameStrata("BACKGROUND")
@@ -102,12 +100,6 @@ for i = 1, table.getn(DIRECTIONS) do
   letters[i] = fs
 end
 
-local mouseText = overlay:CreateFontString(nil, "OVERLAY")
-mouseText:SetFont(FONT, 14, "OUTLINE")
-mouseText:SetTextColor(1, 0.82, 0)
-mouseText:SetText("MOUSE ON")
-mouseText:Hide()
-
 local function LayoutOverlay()
   local db = DB()
   local size = db.size
@@ -124,8 +116,6 @@ local function LayoutOverlay()
     fs:ClearAllPoints()
     fs:SetPoint("CENTER", overlay, "CENTER", math.sin(fs.angle) * r, math.cos(fs.angle) * r)
   end
-  mouseText:ClearAllPoints()
-  mouseText:SetPoint("CENTER", overlay, "CENTER", 0, size * 0.06)
   if db.ring then overlay:Show() else overlay:Hide() end
 end
 
@@ -143,12 +133,6 @@ local function ApplyLayout()
   Minimap:SetZoom(db.zoom)
   Minimap:SetMaskTexture(db.terrain and ROUND_MASK or NO_TERRAIN_MASK)
   LayoutOverlay()
-end
-
-local function SetMouse(on)
-  mouseOn = on and active
-  Minimap:EnableMouse(mouseOn)
-  if mouseOn then mouseText:Show() else mouseText:Hide() end
 end
 
 local function Enable()
@@ -178,13 +162,11 @@ local function Enable()
   HideClutter()
   active = true
   ApplyLayout()
-  SetMouse(false)
   HUD.reapply = 2   -- frames: apply again after other addons react
 end
 
 local function Disable()
   if not active then return end
-  SetMouse(false)
   overlay:Hide()
   tint:Hide()
   RestoreClutter()
@@ -210,11 +192,6 @@ end
 
 function MinimapHUD_Toggle()
   if active then Disable() else Enable() end
-end
-
-function MinimapHUD_ToggleMouse()
-  if not active then return end
-  SetMouse(not mouseOn)
 end
 
 function MinimapHUD_IsActive()
@@ -258,7 +235,6 @@ local function Help()
   Print("big see-through minimap in the middle of the screen")
   local function H(cmd, text) DEFAULT_CHAT_FRAME:AddMessage(C .. cmd .. "|r " .. G .. "- " .. text .. "|r") end
   H("/hud", "toggle the HUD (or set a key: Key Bindings > MinimapHUD)")
-  H("/hud mouse", "hover nodes for their names, again to make the HUD click-through")
   H("/hud terrain", "show or hide the map, the dots stay (now " .. (db.terrain and "shown" or "hidden") .. ")")
   H("/hud ring", "ring and directions on or off (now " .. (db.ring and "on" or "off") .. ")")
   H("/hud size <px>", "size across (now " .. db.size .. ")")
@@ -282,10 +258,6 @@ SlashCmdList["MINIMAPHUD"] = function(msg)
     return
   elseif cmd == "help" then
     Help()
-    return
-  elseif cmd == "mouse" then
-    if not active then Print("turn the HUD on first") return end
-    MinimapHUD_ToggleMouse()
     return
   elseif cmd == "terrain" then
     db.terrain = not db.terrain

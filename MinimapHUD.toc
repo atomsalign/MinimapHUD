@@ -2,7 +2,7 @@
 ## Title: |r|cffff7d0aMinimap|r|cffbbbbbbHUD|r
 ## Notes: Toggle a large, see-through minimap with a ring and compass directions in the middle of the screen. /hud
 ## Author: Monza
-## Version: 1.2.1
+## Version: 1.2.2
 ## OptionalDeps: pfUI, pfQuest, pfQuest-Router
 ## SavedVariables: MinimapHUD_DB
 MinimapHUD.lua

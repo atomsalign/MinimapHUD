@@ -13,7 +13,6 @@ The addon moves your real minimap to the screen centre, makes it bigger and hide
 | Command | What it does |
 |---|---|
 | `/hud` | Toggle the overlay |
-| `/hud mouse` | Hover nodes for their names. Again to make the overlay click-through. MOUSE ON shows while it is on |
 | `/hud terrain` | Show or hide the map, hidden by default. The dots stay |
 | `/hud ring` | Ring and directions on or off |
 | `/hud size <px>` | Size across, default 720 |
@@ -25,7 +24,7 @@ The addon moves your real minimap to the screen centre, makes it bigger and hide
 | `/hud reset` | Back to default settings |
 | `/hud help` | List all commands |
 
-Set keys under Key Bindings, MinimapHUD: one to toggle the overlay, one for the mouse. All settings are saved.
+Set a key under Key Bindings, MinimapHUD, Toggle minimap HUD. All settings are saved.
 
 ## Good to know
 
