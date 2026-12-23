@@ -14,11 +14,11 @@ local DEFAULTS = {
   nodeAlpha = 0.9,    -- 0..1, minimap opacity with terrain hidden
   zoom = 2,           -- 0 (far) .. 5 (close)
   x = 0, y = 0,       -- offset from screen centre
-  terrain = true,     -- false hides the map and keeps the dots
+  terrain = false,    -- false hides the map and keeps the dots
   ring = true,        -- ring and compass directions
   tint = 0,           -- 0..0.8, dark layer over the terrain
   round = true,       -- always round; kept for pfQuest-Router
-  version = 5,
+  version = 6,
 }
 
 local ADDON = "Interface\\AddOns\\MinimapHUD\\"
@@ -242,6 +242,8 @@ HUD:SetScript("OnEvent", function()
     if (db.version or 1) < 4 then db.size = 720 end
     -- version 5: the square shape is gone, ring and directions added
     if (db.version or 1) < 5 then db.round, db.version = true, 5 end
+    -- version 6: the map hidden by default, only the dots show
+    if db.version < 6 then db.terrain, db.version = false, 6 end
     for k, v in pairs(DEFAULTS) do
       if db[k] == nil then db[k] = v end
     end
