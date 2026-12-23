@@ -1,5 +1,5 @@
 ## Interface: 11200
-## Title: |cff33ffccMinimap|rHUD
+## Title: |r|cffff7d0aMinimap|r|cffbbbbbbHUD|r
 ## Notes: Toggle a large, see-through minimap in the middle of the screen (tracking blips + pfQuest/route overlays). /hud
 ## Author: atomsalign
 ## Version: 1.1.0
