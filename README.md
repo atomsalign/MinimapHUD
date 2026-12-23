@@ -1,6 +1,6 @@
 # MinimapHUD
 
-A World of Warcraft 1.12.1 addon that puts the dots from your minimap in the middle of your screen, inside a ring with compass directions. You see herb and ore nodes, pfQuest quests and your pfQuest-Router route around your character, without looking at the corner of the screen. The look follows FarmHud from WotLK.
+MinimapHUD puts the dots from your minimap in the middle of your screen, inside a ring with compass directions. You see herb and ore nodes, quests and your route around your character. Your eyes stay on the world. Built for the World of Warcraft 1.12.1 client, with a look based on FarmHud from WotLK.
 
 ![MinimapHUD in game](images/minimaphud-circle.png)
 
