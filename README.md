@@ -4,6 +4,10 @@ MinimapHUD puts the dots from your minimap in the middle of your screen, inside 
 
 ![MinimapHUD in game](images/minimaphud-circle.png)
 
+## 1.14.2 support is experimental
+
+This addon now loads on the 1.14.2 client. The author has not tested it in game on that client yet. Expect bugs. Report them on GitHub or Discord, with the error text or a screenshot. Type `/console scriptErrors 1` to show errors.
+
 ## How it works
 
 The addon moves your real minimap to the screen centre, makes it bigger and hides the map itself. The game keeps drawing its own tracking dots, so you see live nodes and nothing else. A green ring and the directions N to NW sit around your character. North is always up, like the minimap. Clicks pass through the overlay, so it never blocks targeting or camera turning. Toggle it off and the minimap returns to its normal place.
