@@ -19,6 +19,7 @@ local DEFAULTS = {
   ring = true,        -- ring and compass directions
   tint = 0,           -- 0..0.8, dark layer over the terrain
   round = true,       -- always round; kept for pfQuest-Router
+  hover = "alt",      -- hold this key to hover dots for their names: alt, shift, ctrl or off
   version = 6,
 }
 
@@ -30,6 +31,7 @@ local SQUARE_MASK = "Interface\\Buttons\\WHITE8X8"   -- pfUI's square minimap
 
 local HUD = CreateFrame("Frame", "MinimapHUDFrame", UIParent)
 local active = false
+local hovering = false
 local saved = {}          -- original minimap state
 local hidden = {}         -- minimap children we hid
 
@@ -184,6 +186,7 @@ end
 
 local function Disable()
   if not active then return end
+  hovering = false
   overlay:Hide()
   tint:Hide()
   RestoreClutter()
@@ -215,7 +218,22 @@ function MinimapHUD_IsActive()
   return active
 end
 
+local HOVER_KEYS = { alt = IsAltKeyDown, shift = IsShiftKeyDown, ctrl = IsControlKeyDown }
+
+-- the game shows tooltips for its own dots only while the minimap takes the
+-- mouse; take it only while the hover key is held, so clicks pass through
+local function UpdateHover()
+  local key = HOVER_KEYS[DB().hover]
+  local want = active and key and key() and true or false
+  if want ~= hovering then
+    hovering = want
+    Minimap:EnableMouse(want)
+    if not want and GameTooltip:IsOwned(Minimap) then GameTooltip:Hide() end
+  end
+end
+
 HUD:SetScript("OnUpdate", function()
+  if active then UpdateHover() end
   if this.reapply then
     this.reapply = this.reapply - 1
     if this.reapply <= 0 then
@@ -266,6 +284,7 @@ local function Help()
   local function H(cmd, text) DEFAULT_CHAT_FRAME:AddMessage(C .. cmd .. "|r " .. G .. "- " .. text .. "|r") end
   H("/hud", "toggle the HUD (or set a key: Key Bindings > MinimapHUD)")
   H("/hud terrain", "show or hide the map, the dots stay (now " .. (db.terrain and "shown" or "hidden") .. ")")
+  H("/hud hover <alt|shift|ctrl|off>", "hold this key to see the names of herb and ore dots (now " .. db.hover .. ")")
   H("/hud ring", "ring and directions on or off (now " .. (db.ring and "on" or "off") .. ")")
   H("/hud size <px>", "size across (now " .. db.size .. ")")
   H("/hud alpha <0-1>", "opacity with the map shown (now " .. db.alpha .. ")")
@@ -292,6 +311,9 @@ SlashCmdList["MINIMAPHUD"] = function(msg)
   elseif cmd == "terrain" then
     db.terrain = not db.terrain
     Print("map " .. (db.terrain and "shown" or "hidden"))
+  elseif cmd == "hover" and (HOVER_KEYS[a] or a == "off") then
+    db.hover = a
+    Print(a == "off" and "hover key off" or ("hold " .. a .. " to see dot names"))
   elseif cmd == "ring" then
     db.ring = not db.ring
     Print("ring and directions " .. (db.ring and "on" or "off"))

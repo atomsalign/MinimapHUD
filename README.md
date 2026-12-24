@@ -18,6 +18,7 @@ The addon moves your real minimap to the screen centre, makes it bigger and hide
 |---|---|
 | `/hud` | Toggle the overlay |
 | `/hud terrain` | Show or hide the map, hidden by default. The dots stay |
+| `/hud hover <alt\|shift\|ctrl\|off>` | Hold this key to see the names of herb and ore dots, default Alt |
 | `/hud ring` | Ring and directions on or off |
 | `/hud size <px>` | Size across, default 720 |
 | `/hud alpha <0-1>` | Opacity with the map shown, default 0.55 |
@@ -34,5 +35,6 @@ Set a key under Key Bindings, MinimapHUD, Toggle minimap HUD. All settings are s
 
 - With the map hidden, `nodealpha` sets how strong the dots show. With the map shown, `alpha` fades map and dots together.
 - `/hud tint` adds a dark layer over the map, when you show it with `/hud terrain`. If the tracking dots stay bright while the ground darkens, keep it. If the dots dim too, set it back to 0.
+- The overlay lets clicks through, so herb and ore dots only show their names while you hold the hover key. pfQuest markers show their tooltips without it.
 - While the overlay is on, your normal minimap corner is empty and minimap buttons are hidden. They return when you toggle it off.
 - Works with pfQuest and pfQuest-Router. Both draw on the minimap, so they follow it onto the overlay.
