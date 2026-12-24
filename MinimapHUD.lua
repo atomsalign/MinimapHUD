@@ -4,6 +4,8 @@
 -- minimap (pfQuest, pfQuest-Router) show up on it.
 -- WoW 1.12.1 / Lua 5.0. Toggle with /hud or a key binding.
 
+if MinimapHUD_Classic then setfenv(1, MinimapHUD_Classic) end   -- newer clients, see Classic.lua
+
 BINDING_HEADER_MINIMAPHUD = "MinimapHUD"
 BINDING_NAME_MINIMAPHUD_TOGGLE = "Toggle minimap HUD"
 
@@ -48,6 +50,7 @@ local function KeepChild(frame)
     return true
   end
   return string.find(name, "^pf") ~= nil
+    or string.find(name, "^GatherMatePin") ~= nil or string.find(name, "^Questie") ~= nil
 end
 
 local function HideClutter()
@@ -73,7 +76,11 @@ local tint = CreateFrame("Frame", nil, Minimap)
 tint:SetAllPoints(Minimap)
 tint.tex = tint:CreateTexture(nil, "BACKGROUND")
 tint.tex:SetAllPoints(tint)
-tint.tex:SetTexture(0, 0, 0)
+if tint.tex.SetColorTexture then
+  tint.tex:SetColorTexture(0, 0, 0)
+else
+  tint.tex:SetTexture(0, 0, 0)
+end
 tint:Hide()
 
 -- ring and compass directions ------------------------------------
@@ -88,7 +95,7 @@ ring:SetBlendMode("ADD")
 ring:SetVertexColor(0, 1, 0, 0.75)
 ring:SetPoint("CENTER", overlay, "CENTER", 0, 0)
 
--- north is always up: the 1.12.1 minimap does not rotate
+-- clockwise from north, which is up unless the minimap rotates
 local DIRECTIONS = { "N", "NE", "E", "SE", "S", "SW", "W", "NW" }
 local letters = {}
 for i = 1, table.getn(DIRECTIONS) do
@@ -98,6 +105,17 @@ for i = 1, table.getn(DIRECTIONS) do
   fs:SetText(DIRECTIONS[i])
   fs.angle = (i - 1) * math.pi / 4
   letters[i] = fs
+end
+
+-- turn: how far the map has rotated, in radians (always 0 on 1.12.1)
+local function PlaceLetters(turn)
+  local r = DB().size * 0.445
+  for i = 1, table.getn(letters) do
+    local fs = letters[i]
+    local angle = fs.angle + turn
+    fs:ClearAllPoints()
+    fs:SetPoint("CENTER", overlay, "CENTER", math.sin(angle) * r, math.cos(angle) * r)
+  end
 end
 
 local function LayoutOverlay()
@@ -110,18 +128,16 @@ local function LayoutOverlay()
   overlay:SetFrameLevel(Minimap:GetFrameLevel() + 10)
   ring:SetWidth(size * 0.98)
   ring:SetHeight(size * 0.98)
-  local r = size * 0.445
-  for i = 1, table.getn(letters) do
-    local fs = letters[i]
-    fs:ClearAllPoints()
-    fs:SetPoint("CENTER", overlay, "CENTER", math.sin(fs.angle) * r, math.cos(fs.angle) * r)
-  end
+  PlaceLetters(0)
   if db.ring then overlay:Show() else overlay:Hide() end
 end
 
 -- layout ---------------------------------------------------------------------------
 
+local applying
 local function ApplyLayout()
+  if applying then return end   -- SetZoom can fire MINIMAP_UPDATE_ZOOM
+  applying = true
   local db = DB()
   tint.tex:SetAlpha(db.tint or 0)
   if db.terrain and (db.tint or 0) > 0 then tint:Show() else tint:Hide() end
@@ -133,6 +149,7 @@ local function ApplyLayout()
   Minimap:SetZoom(db.zoom)
   Minimap:SetMaskTexture(db.terrain and ROUND_MASK or NO_TERRAIN_MASK)
   LayoutOverlay()
+  applying = nil
 end
 
 local function Enable()
@@ -207,6 +224,19 @@ HUD:SetScript("OnUpdate", function()
     end
   end
 end)
+
+-- newer clients have a rotating minimap option: turn the directions along
+if CLASSIC_CLIENT then
+  local last
+  overlay:SetScript("OnUpdate", function()
+    local turn = GetCVar("rotateMinimap") == "1" and GetPlayerFacing() or 0
+    if turn ~= last then
+      last = turn
+      PlaceLetters(turn)
+    end
+  end)
+  overlay:SetScript("OnShow", function() last = nil end)
+end
 
 -- zoning can reset the zoom; keep the HUD as configured
 HUD:RegisterEvent("VARIABLES_LOADED")
